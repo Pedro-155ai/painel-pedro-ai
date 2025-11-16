@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Painel Pedro AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #050608;
+      --bg-elevated: #101018;
+      --bg-soft: #181824;
+      --accent: #ff6b1a;
+      --accent-soft: rgba(255, 107, 26, 0.12);
+      --text: #f5f5f7;
+      --muted: #9b9bb3;
+      --border: #2a2a3a;
+      --radius-lg: 18px;
+      --radius-xl: 26px;
+      --shadow-soft: 0 20px 45px rgba(0, 0, 0, 0.6);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #141422 0, #050608 55%);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      min-height: 100vh;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    @media (min-width: 768px) {
+      .page {
+        padding: 32px 24px 64px;
+      }
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .logo-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 0, #ffb36c 0, #ff6b1a 40%, #1a1a26 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 22px rgba(255, 107, 26, 0.5);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .logo-icon::before,
+    .logo-icon::after {
+      content: "";
+      position: absolute;
+      width: 60%;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(245, 245, 247, 0.9);
+      left: 20%;
+    }
+
+    .logo-icon::before {
+      top: 9px;
+    }
+
+    .logo-icon::after {
+      top: 17px;
+    }
+
+    .logo-text {
+      font-weight: 600;
+      font-size: 0.98rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #2bff88 0, #00c853 45%, #00853b 100%);
+      box-shadow: 0 0 10px rgba(0, 255, 120, 0.8);
+    }
+
+    .hero {
+      background: radial-gradient(circle at top left, #24243a 0, #101018 55%, #050608 100%);
+      border-radius: var(--radius-xl);
+      padding: 22px 18px 20px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 26px;
+    }
+
+    @media (min-width: 768px) {
+      .hero {
+        padding: 28px 26px 24px;
+      }
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      background: radial-gradient(circle, rgba(255, 107, 26, 0.22), transparent 60%);
+      right: -80px;
+      top: -60px;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .hero-label {
+      font-size: 0.8rem;
+      color: var(--accent);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .hero-title {
+      font-size: 1.6rem;
+      font-weight: 650;
+      max-width: 460px;
+      margin-bottom: 10px;
+    }
+
+    @media (min-width: 768px) {
+      .hero-title {
+        font-size: 2rem;
+      }
+    }
+
+    .hero-subtitle {
+      color: var(--muted);
+      max-width: 460px;
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+    }
+
+    .hero-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      background-color: rgba(17, 17, 31, 0.95);
+      border-radius: 999px;
+      border: 1px solid rgba(70, 70, 100, 0.8);
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(12px);
+    }
+
+    .chip-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background-color: var(--accent);
+      opacity: 0.8;
+    }
+
+    .sections-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 840px) {
+      .sections-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .card {
+      background-color: var(--bg-elevated);
+      border-radius: var(--radius-xl);
+      padding: 18px 16px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top left, rgba(255, 107, 26, 0.1), transparent 55%);
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    .card-inner {
+      position: relative;
+      z-index: 2;
+    }
+
+    .card-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(155, 155, 179, 0.95);
+      margin-bottom: 4px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .card-subtitle {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-bottom: 10px;
+    }
+
+    .booster-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .booster-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(70, 70, 100, 0.9);
+      background-color: var(--bg-soft);
+      color: #e4e4f0;
+      font-size: 0.78rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.16s ease-out;
+      white-space: nowrap;
+    }
+
+    .booster-btn span.icon {
+      font-size: 0.9rem;
+    }
+
+    .booster-btn:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 18px rgba(255, 107, 26, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .card-note {
+      margin-top: 10px;
+      font-size: 0.75rem;
+      color: rgba(155, 155, 179, 0.9);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .pill {
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(70, 70, 100, 0.9);
+      font-size: 0.74rem;
+      color: var(--muted);
+      background-color: rgba(12, 12, 22, 0.96);
+    }
+
+    .footer {
+      margin-top: 22px;
+      font-size: 0.76rem;
+      color: rgba(155, 155, 179, 0.85);
+      text-align: center;
+    }
+
+    .footer span {
+      color: var(--accent);
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="nav">
+      <div class="logo-mark">
+        <div class="logo-icon"></div>
+        <div class="logo-text">Painel Pedro AI</div>
+      </div>
+      <div class="badge">
+        <span class="badge-dot"></span>
+        Painel proprietário
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-label">PAINEL PEDRO AI</div>
+        <h1 class="hero-title">
+          Todo o seu trabalho de semanas ao toque de um botão.
+        </h1>
+        <p class="hero-subtitle">
+          Conteúdo, marketing e operação da Dona Maria organizados em um único
+          painel de inteligência artificial — feito sob medida pra você.
+        </p>
+        <div class="hero-chips">
+          <div class="chip">
+            <span class="chip-dot"></span>
+            Conteúdo viral
+          </div>
+          <div class="chip">
+            <span class="chip-dot"></span>
+            Marketing &amp; vendas
+          </div>
+          <div class="chip">
+            <span class="chip-dot"></span>
+            Operação da loja
+          </div>
+        </div>
+      </section>
+
+      <section class="sections-grid">
+        <!-- Boosters de Conteúdo Viral -->
+        <article class="card">
+          <div class="card-inner">
+            <div class="card-label">Módulo 01</div>
+            <h2 class="card-title">Boosters de Conteúdo Viral</h2>
+            <p class="card-subtitle">
+              Scripts, legendas e ideias prontas para Stories, Reels e Status com um clique.
+            </p>
+            <div class="booster-list">
+              <button class="booster-btn">
+                <span class="icon">⚡</span>
+                Roteiro para Reels
+              </button>
+              <button class="booster-btn">
+                <span class="icon">🎬</span>
+                Stories em 7 cenas
+              </button>
+              <button class="booster-btn">
+                <span class="icon">🔥</span>
+                10 ideias virais
+              </button>
+              <button class="booster-btn">
+                <span class="icon">💬</span>
+                Legendas pra feed
+              </button>
+              <button class="booster-btn">
+                <span class="icon">📲</span>
+                Texto pra Status/Whats
+              </button>
+              <button class="booster-btn">
+                <span class="icon">🍗</span>
+                Conteúdo de frango assado
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Boosters de Marketing -->
+        <article class="card">
+          <div class="card-inner">
+            <div class="card-label">Módulo 02</div>
+            <h2 class="card-title">Boosters de Marketing</h2>
+            <p class="card-subtitle">
+              Campanhas inteiras montadas em minutos: anúncios, ofertas e funis rápidos.
+            </p>
+            <div class="booster-list">
+              <button class="booster-btn">
+                <span class="icon">🎯</span>
+                Anúncio pra Meta Ads
+              </button>
+              <button class="booster-btn">
+                <span class="icon">💥</span>
+                Oferta relâmpago
+              </button>
+              <button class="booster-btn">
+                <span class="icon">🧠</span>
+                Headlines de impacto
+              </button>
+              <button class="booster-btn">
+                <span class="icon">🧩</span>
+                Funil express
+              </button>
+              <button class="booster-btn">
+                <span class="icon">🎧</span>
+                Script VSL curta
+              </button>
+              <button class="booster-btn">
+                <span class="icon">📢</span>
+                Copys pra listas de transmissão
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Boosters de Negócio -->
+        <article class="card">
+          <div class="card-inner">
+            <div class="card-label">Módulo 03</div>
+            <h2 class="card-title">Boosters de Negócio</h2>
+            <p class="card-subtitle">
+              Comandos prontos focados em hortifruti e frango assado, alinhados ao seu dia a dia.
+            </p>
+            <div class="booster-list">
+              <button class="booster-btn">
+                <span class="icon">🛒</span>
+                Lista CEASA inteligente
+              </button>
+              <button class="booster-btn">
+                <span class="icon">📊</span>
+                Sugestão de preços & margens
+              </button>
+              <button class="booster-btn">
+                <span class="icon">🥬</span>
+                Encarte de hortifruti
+              </button>
+              <button class="booster-btn">
+                <span class="icon">🍗</span>
+                Combos de frango assado
+              </button>
+              <button class="booster-btn">
+                <span class="icon">📈</span>
+                Plano de vendas da semana
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Extractor Pedro -->
+        <article class="card">
+          <div class="card-inner">
+            <div class="card-label">Módulo 04</div>
+            <h2 class="card-title">Extractor Pedro</h2>
+            <p class="card-subtitle">
+              Pega qualquer vídeo, página ou áudio e te devolve ideias, scripts e gatilhos prontos.
+            </p>
+            <div class="booster-list">
+              <button class="booster-btn">
+                <span class="icon">🎥</span>
+                Resumir vídeo longo
+              </button>
+              <button class="booster-btn">
+                <span class="icon">🧬</span>
+                Extrair estilo de conteúdo
+              </button>
+              <button class="booster-btn">
+                <span class="icon">📄</span>
+                Extrair copy de página
+              </button>
+              <button class="booster-btn">
+                <span class="icon">🎙️</span>
+                Transcrever áudio
+              </button>
+              <button class="booster-btn">
+                <span class="icon">💡</span>
+                5 ganchos por conteúdo
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Suas IAs conectadas -->
+        <article class="card">
+          <div class="card-inner">
+            <div class="card-label">Módulo 05</div>
+            <h2 class="card-title">Suas IA’s conectadas</h2>
+            <p class="card-subtitle">
+              Use os melhores modelos do mercado direto deste painel.
+            </p>
+            <div class="pill-row">
+              <div class="pill">ChatGPT 5.1 Thinking</div>
+              <div class="pill">ChatGPT 4o</div>
+              <div class="pill">Claude Sonnet</div>
+              <div class="pill">Gemini Pro</div>
+              <div class="pill">DeepSeek</div>
+            </div>
+            <p class="card-note">
+              A integração real é feita via API/Make. Aqui você só decide qual modelo quer usar em cada booster.
+            </p>
+          </div>
+        </article>
+
+        <!-- Biblioteca Pedro -->
+        <article class="card">
+          <div class="card-inner">
+            <div class="card-label">Módulo 06</div>
+            <h2 class="card-title">Biblioteca Pedro</h2>
+            <p class="card-subtitle">
+              Um cofre com tudo que funcionou: posts, prompts, scripts, ofertas e campanhas vencedoras.
+            </p>
+            <div class="booster-list">
+              <button class="booster-btn">
+                <span class="icon">📚</span>
+                Salvar prompt vencedor
+              </button>
+              <button class="booster-btn">
+                <span class="icon">⭐</span>
+                Salvar campanha da semana
+              </button>
+              <button class="booster-btn">
+                <span class="icon">📂</span>
+                Guardar encartes aprovados
+              </button>
+              <button class="booster-btn">
+                <span class="icon">🧾</span>
+                Histórico de ofertas
+              </button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <div class="footer">
+        Painel <span>Pedro AI</span> — interface própria, modelos oficiais. Nada de hype, só trabalho bem feito.
+      </div>
+    </main>
+  </div>
+</body>
+</html>
