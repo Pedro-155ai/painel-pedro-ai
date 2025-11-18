@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Painel Pedro AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        --bg: #050816;
+        --bg-soft: #0b1020;
+        --bg-softer: #13172b;
+        --accent: #f97316;
+        --accent-soft: rgba(249, 115, 22, 0.12);
+        --text: #f9fafb;
+        --muted: #9ca3af;
+        --border: #1f2937;
+        --radius-lg: 16px;
+        --radius-xl: 24px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+          sans-serif;
+        background: radial-gradient(circle at top, #1f2937 0, #050816 40%);
+        color: var(--text);
+        min-height: 100vh;
+      }
+
+      .app {
+        display: grid;
+        grid-template-columns: 280px minmax(0, 1fr);
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 16px;
+        gap: 16px;
+      }
+
+      @media (max-width: 900px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .card {
+        background: linear-gradient(145deg, #050816, #070b16);
+        border-radius: var(--radius-xl);
+        border: 1px solid var(--border);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+        overflow: hidden;
+      }
+
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 18px 18px 20px;
+      }
+
+      .logo {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .logo-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(15, 23, 42, 0.85);
+        border: 1px solid rgba(148, 163, 184, 0.3);
+        border-radius: 999px;
+        padding: 4px 10px 4px 4px;
+        font-size: 11px;
+        color: var(--muted);
+        width: fit-content;
+      }
+
+      .logo-badge-pill {
+        width: 18px;
+        height: 18px;
+        border-radius: 999px;
+        background: radial-gradient(circle at 30% 0, #fde68a, #f97316);
+        box-shadow: 0 0 18px rgba(249, 115, 22, 0.7);
+      }
+
+      .logo-title {
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+      }
+
+      .logo-sub {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .tagline {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+      }
+
+      .pill {
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px dashed rgba(156, 163, 175, 0.4);
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .sidebar-section-title {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: #6b7280;
+        margin-top: 8px;
+      }
+
+      .module-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      .module-item {
+        padding: 8px 10px;
+        border-radius: 10px;
+        font-size: 13px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: 0.16s ease all;
+      }
+
+      .module-item span {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .module-item.active,
+      .module-item:hover {
+        border-color: rgba(249, 115, 22, 0.45);
+        background: radial-gradient(
+          circle at 0 0,
+          rgba(249, 115, 22, 0.12),
+          transparent 60%
+        );
+      }
+
+      .model-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        margin-top: 8px;
+      }
+
+      .model-pill {
+        border-radius: 999px;
+        border: 1px solid rgba(55, 65, 81, 0.9);
+        padding: 6px 8px;
+        font-size: 11px;
+        text-align: center;
+        cursor: pointer;
+        color: var(--muted);
+        background: rgba(15, 23, 42, 0.9);
+        transition: 0.16s ease all;
+      }
+
+      .model-pill.active,
+      .model-pill:hover {
+        border-color: rgba(249, 115, 22, 0.7);
+        color: #f97316;
+        box-shadow: 0 0 12px rgba(249, 115, 22, 0.45);
+      }
+
+      .hint {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+
+      .main {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .hero {
+        padding: 18px 20px 16px;
+        display: grid;
+        grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.4fr);
+        gap: 18px;
+        align-items: center;
+      }
+
+      @media (max-width: 900px) {
+        .hero {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .hero-title {
+        font-size: 26px;
+        font-weight: 800;
+      }
+
+      .hero-highlight {
+        background: linear-gradient(90deg, #f97316, #facc15);
+        -webkit-background-clip: text;
+        color: transparent;
+      }
+
+      .hero-sub {
+        font-size: 14px;
+        color: var(--muted);
+        margin-top: 6px;
+        max-width: 480px;
+      }
+
+      .hero-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+      }
+
+      .hero-badge {
+        font-size: 11px;
+        padding: 4px 9px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(31, 41, 55, 0.9);
+        color: var(--muted);
+      }
+
+      .hero-right {
+        border-radius: 18px;
+        border: 1px solid rgba(31, 41, 55, 0.9);
+        background: radial-gradient(
+          circle at 0 0,
+          rgba(249, 115, 22, 0.25),
+          transparent 60%
+        );
+        padding: 14px 12px;
+        font-size: 12px;
+        color: var(--muted);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .hero-right h3 {
+        font-size: 13px;
+        color: #e5e7eb;
+      }
+
+      .hero-right strong {
+        color: #e5e7eb;
+      }
+
+      .grid-modules {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      @media (max-width: 1100px) {
+        .grid-modules {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 700px) {
+        .grid-modules {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .module-card {
+        background: radial-gradient(
+            circle at 0 0,
+            rgba(249, 115, 22, 0.16),
+            transparent 50%
+          ),
+          #050816;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        padding: 12px 12px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .module-chip {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: #f97316;
+      }
+
+      .module-title {
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .module-desc {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .booster-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-top: 4px;
+      }
+
+      .booster-btn {
+        border-radius: 999px;
+        padding: 4px 8px;
+        font-size: 11px;
+        border: 1px solid rgba(55, 65, 81, 0.9);
+        background: rgba(15, 23, 42, 0.95);
+        color: #e5e7eb;
+        cursor: pointer;
+        transition: 0.16s ease all;
+      }
+
+      .booster-btn:hover {
+        border-color: rgba(249, 115, 22, 0.9);
+        box-shadow: 0 0 10px rgba(249, 115, 22, 0.6);
+      }
+
+      .workspace-card {
+        margin-top: 8px;
+        padding: 14px 14px 12px;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        background: radial-gradient(
+            circle at 0 0,
+            rgba(249, 115, 22, 0.16),
+            transparent 55%
+          ),
+          #050816;
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.6fr);
+        gap: 12px;
+      }
+
+      @media (max-width: 1000px) {
+        .workspace-card {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .workspace-section-title {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: #9ca3af;
+        margin-bottom: 6px;
+      }
+
+      .workspace-label {
+        font-size: 12px;
+        color: #e5e7eb;
+        margin-bottom: 2px;
+      }
+
+      .textarea {
+        width: 100%;
+        background: #020617;
+        color: #e5e7eb;
+        border-radius: 10px;
+        border: 1px solid #1f2937;
+        padding: 8px 10px;
+        font-size: 12px;
+        min-height: 120px;
+        resize: vertical;
+      }
+
+      .textarea:focus {
+        outline: none;
+        border-color: rgba(249, 115, 22, 0.8);
+        box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.4);
+      }
+
+      .input {
+        width: 100%;
+        background: #020617;
+        color: #e5e7eb;
+        border-radius: 10px;
+        border: 1px solid #1f2937;
+        padding: 7px 9px;
+        font-size: 12px;
+      }
+
+      .input:focus {
+        outline: none;
+        border-color: rgba(249, 115, 22, 0.8);
+        box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.4);
+      }
+
+      .workspace-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 6px;
+      }
+
+      .workspace-booster-name {
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .workspace-booster-pill {
+        font-size: 11px;
+        color: #f97316;
+        border-radius: 999px;
+        padding: 3px 8px;
+        border: 1px solid rgba(249, 115, 22, 0.7);
+        background: rgba(249, 115, 22, 0.08);
+      }
+
+      .btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      .btn-primary {
+        border-radius: 999px;
+        padding: 7px 14px;
+        border: none;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        background: linear-gradient(90deg, #f97316, #facc15);
+        color: #111827;
+        box-shadow: 0 12px 30px rgba(249, 115, 22, 0.6);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .btn-secondary {
+        border-radius: 999px;
+        padding: 7px 14px;
+        border: 1px solid rgba(55, 65, 81, 0.9);
+        font-size: 12px;
+        cursor: pointer;
+        background: rgba(15, 23, 42, 0.95);
+        color: #e5e7eb;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .btn-primary span,
+      .btn-secondary span {
+        font-size: 14px;
+      }
+
+      .footer {
+        margin-top: 4px;
+        font-size: 11px;
+        color: var(--muted);
+        opacity: 0.8;
+      }
+
+      .footer strong {
+        color: #e5e7eb;
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 16px;
+        right: 16px;
+        background: #020617;
+        border-radius: 999px;
+        padding: 8px 14px;
+        font-size: 12px;
+        border: 1px solid rgba(249, 115, 22, 0.7);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+        opacity: 0;
+        transform: translateY(10px);
+        pointer-events: none;
+        transition: 0.2s ease all;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <!-- LADO ESQUERDO: NAVEGAÇÃO -->
+      <aside class="card sidebar">
+        <div class="logo">
+          <div class="logo-badge">
+            <div class="logo-badge-pill"></div>
+            Painel proprietário
+          </div>
+          <div class="logo-title">PAINEL PEDRO AI</div>
+          <div class="logo-sub">
+            Tudo que funciona no seu hortifruti e frango assado organizado em um
+            painel só.
+          </div>
+        </div>
+
+        <div class="tagline">
+          <strong>Todo o seu trabalho de semanas ao toque de um botão.</strong>
+          Conteúdo, marketing e operação da Dona Maria em um único painel de
+          inteligência artificial — feito sob medida pra você.
+          <div class="pill-row">
+            <div class="pill">Conteúdo viral</div>
+            <div class="pill">Marketing & vendas</div>
+            <div class="pill">Operação da loja</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="sidebar-section-title">Módulos</div>
+          <div class="module-list" id="module-list">
+            <div
+              class="module-item active"
+              data-module="conteudo"
+            >
+              Boosters de Conteúdo Viral
+              <span>Stories, Reels e Status com um clique.</span>
+            </div>
+            <div class="module-item" data-module="marketing">
+              Boosters de Marketing
+              <span>Campanhas, anúncios e funis rápidos.</span>
+            </div>
+            <div class="module-item" data-module="negocio">
+              Boosters de Negócio
+              <span>Comandos pro hortifruti e frango assado.</span>
+            </div>
+            <div class="module-item" data-module="extractor">
+              Extractor Pedro
+              <span>Extrai ideias de vídeos, páginas e áudios.</span>
+            </div>
+            <div class="module-item" data-module="modelos">
+              Suas IA’s conectadas
+              <span>Escolha o modelo ideal pra cada booster.</span>
+            </div>
+            <div class="module-item" data-module="biblioteca">
+              Biblioteca Pedro
+              <span>Cofre de prompts, campanhas e encartes.</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="sidebar-section-title">Modelo favorito</div>
+          <div class="model-grid" id="model-grid">
+            <button
+              class="model-pill active"
+              data-model="ChatGPT 5.1 Thinking"
+            >
+              ChatGPT 5.1 Thinking
+            </button>
+            <button class="model-pill" data-model="ChatGPT 4o">
+              ChatGPT 4o
+            </button>
+            <button class="model-pill" data-model="Claude Sonnet">
+              Claude Sonnet
+            </button>
+            <button class="model-pill" data-model="Gemini Pro">
+              Gemini Pro
+            </button>
+            <button class="model-pill" data-model="DeepSeek">
+              DeepSeek
+            </button>
+          </div>
+          <div class="hint">
+            A integração real você pode fazer via <strong>API/Make</strong>.
+            Aqui você só escolhe qual modelo pretende usar ao colar o prompt.
+          </div>
+        </div>
+      </aside>
+
+      <!-- LADO DIREITO: CONTEÚDO + WORKSPACE -->
+      <main class="main">
+        <!-- HERO -->
+        <section class="card hero">
+          <div>
+            <div class="hero-title">
+              Seu painel pra <span class="hero-highlight">dominar o jogo</span>:
+              conteúdo, marketing e operação alinhados.
+            </div>
+            <p class="hero-sub">
+              Scripts, campanhas, ofertas, lista CEASA, margens e plano de
+              vendas — tudo em um lugar só. Você não perde mais tempo pensando
+              “o que eu posto?” ou “como eu organizo a semana da loja?”.
+            </p>
+            <div class="hero-badges">
+              <div class="hero-badge">Hortifruti + Frango Assado</div>
+              <div class="hero-badge">Stories & Reels em minutos</div>
+              <div class="hero-badge">Lista CEASA inteligente</div>
+              <div class="hero-badge">Funis e campanhas express</div>
+            </div>
+          </div>
+          <div class="hero-right">
+            <h3>Como usar o Painel Pedro AI</h3>
+            <p>
+              1. Escolha um <strong>módulo</strong> do lado esquerdo.
+            </p>
+            <p>
+              2. Clique em um <strong>booster</strong> (ex: “Roteiro pra Reels”,
+              “Oferta relâmpago”).
+            </p>
+            <p>
+              3. Preencha seu <strong>contexto da loja</strong> (promoção, bairro,
+              público, dia da semana).
+            </p>
+            <p>
+              4. Clique em <strong>“Copiar prompt completo”</strong> e cole no
+              modelo escolhido (ChatGPT, Claude, Gemini…).
+            </p>
+            <p>
+              A parte de automação total (rodar sozinho via API/Make) você pode
+              conectar depois, mantendo esse painel como o “cérebro” da operação.
+            </p>
+          </div>
+        </section>
+
+        <!-- MÓDULOS EM CARDS -->
+        <section class="grid-modules">
+          <!-- Módulo 01 -->
+          <article class="module-card" data-module-card="conteudo">
+            <div class="module-chip">Módulo 01</div>
+            <div class="module-title">Boosters de Conteúdo Viral</div>
+            <div class="module-desc">
+              Scripts, legendas e ideias prontas para Stories, Reels e Status
+              com um clique.
+            </div>
+            <div class="booster-tags">
+              <button
+                class="booster-btn"
+                data-name="Roteiro para Reels"
+                data-module="conteudo"
+                data-template="Você é um roteirista especializado em vídeos curtos para negócios locais de hortifruti e frango assado. Monte um roteiro em 7 cenas para Reels/Stories, com legendas curtas, CTA claro e linguagem simples. Destaque o benefício para o cliente, a urgência da oferta e o diferencial da Dona Maria. Estrutura: 1) Gancho forte, 2) Prova visual/benefício, 3) Oferta, 4) Prova social/autoridade, 5) Urgência, 6) Chamada para ação, 7) Reforço final."
+              >
+                Roteiro pra Reels
+              </button>
+              <button
+                class="booster-btn"
+                data-name="10 ideias virais de conteúdo"
+                data-module="conteudo"
+                data-template="Você é um estrategista de conteúdo para negócios locais. Gere 10 ideias de conteúdo viral para um hortifruti com frango assado, focando em: bastidores, dia de promoção, prova social, curiosidades sobre alimentos, comparações de preço, memes leves e educação do cliente. Para cada ideia, traga: título curto, formato (Story/Reels/Feed), resumo do que aparece na tela e sugestão de legenda."
+              >
+                10 ideias virais
+              </button>
+              <button
+                class="booster-btn"
+                data-name="Legendas prontas pra feed"
+                data-module="conteudo"
+                data-template="Você é um copywriter para Instagram focado em negócios de alimentação. Crie 5 legendas prontas para posts de feed de um hortifruti com frango assado, com variações de tom: mais agressivo em oferta, mais família, mais educativo, mais engraçado e mais autoridade. Inclua CTA para WhatsApp ou Direct."
+              >
+                Legendas pra feed
+              </button>
+              <button
+                class="booster-btn"
+                data-name="Texto para Status/WhatsApp"
+                data-module="conteudo"
+                data-template="Monte 5 textos enxutos para Status/WhatsApp, focados em chamar cliente para o hortifruti/frango assado hoje. Use linguagem simples, direta, com sensação de 'é hoje' e sempre indicando canal de pedido (WhatsApp/retirada)."
+              >
+                Texto pra Status/Whats
+              </button>
+              <button
+                class="booster-btn"
+                data-name="Conteúdo de frango assado"
+                data-module="conteudo"
+                data-template="Gere 7 ideias de conteúdo só sobre frango assado, incluindo: bastidor do preparo, explicando temperos, mostrando combos, depoimento de cliente, contagem regressiva do domingo, comparação 'frango de padaria x Dona Maria' e anúncio de novidade. Cada ideia com roteiro simples e frase principal."
+              >
+                Conteúdo de frango assado
+              </button>
+            </div>
+          </article>
+
+          <!-- Módulo 02 -->
+          <article class="module-card" data-module-card="marketing">
+            <div class="module-chip">Módulo 02</div>
+            <div class="module-title">Boosters de Marketing</div>
+            <div class="module-desc">
+              Campanhas inteiras montadas em minutos: anúncios, ofertas e funis
+              rápidos.
+            </div>
+            <div class="booster-tags">
+              <button
+                class="booster-btn"
+                data-name="Anúncio para Meta Ads"
+                data-module="marketing"
+                data-template="Você é um especialista em Meta Ads para negócios locais. Monte 3 variações de anúncio para um hortifruti com frango assado, focando em: tráfego para WhatsApp, venda de combos e atração para o domingo. Para cada anúncio, traga: título, texto principal, descrição curta e sugestão de criativo (o que aparece no vídeo/foto)."
+              >
+                Anúncio pra Meta Ads
+              </button>
+              <button
+                class="booster-btn"
+                data-name="Oferta relâmpago"
+                data-module="marketing"
+                data-template="Crie uma campanha de Oferta Relâmpago de 1 dia para hortifruti/frango assado. Entregue: 1 texto para Status, 1 para lista de transmissão, 1 roteiro curto de vídeo e 1 mini-roteiro de áudio para WhatsApp. Linguagem urgente, simples e com CTA claro."
+              >
+                Oferta relâmpago
+              </button>
+              <button
+                class="booster-btn"
+                data-name="Headlines de impacto"
+                data-module="marketing"
+                data-template="Liste 15 headlines de impacto para usar em artes, stories e anúncios de um hortifruti com frango assado. Estilos: curiosidade, economia, qualidade, família, conveniência e urgência."
+              >
+                Headlines de impacto
+              </button>
+              <button
+                class="booster-btn"
+                data-name="Funil express"
+                data-module="marketing"
+                data-template="Monte um funil express de 3 dias para atrair clientes novos para o hortifruti/frango assado. Dia 1: descoberta, Dia 2: prova/benefício, Dia 3: oferta forte. Para cada dia, traga: ideia de conteúdo, texto para WhatsApp e CTA."
+              >
+                Funil express
+              </button>
+              <button
+                class="booster-btn"
+                data-name="Script VSL curta"
+                data-module="marketing"
+                data-template="Crie um script de VSL curta (vídeo de 60–90s) apresentando a Dona Maria, mostrando os diferenciais do hortifruti e do frango assado, e finalizando com uma oferta convidativa. Estruture em: Gancho, História rápida, Prova/benefício, Oferta e Chamada para ação."
+              >
+                Script VSL curta
+              </button>
+              <button
+                class="booster-btn"
+                data-name="Copys para lista de transmissão"
+                data-module="marketing"
+                data-template="Gere 7 mensagens para lista de transmissão de WhatsApp para manter o hortifruti e o frango assado na mente do cliente. Misture: lembretes suaves, ofertas diretas, curiosidades e mensagens de relacionamento."
+              >
+                Copys pra listas
+              </button>
+            </div>
+          </article>
+
+          <!-- Módulo 03 -->
+          <article class="module-card" data-module-card="negocio">
+            <div class="module-chip">Módulo 03</div>
+            <div class="module-title">Boosters de Negócio</div>
+            <div class="module-desc">
+              Comandos prontos focados em hortifruti e frango assado, alinhados
+              ao dia a dia da loja.
+            </div>
+            <div class="booster-tags">
+              <button
+                class="booster-btn"
+                data-name="Lista CEASA inteligente"
+                data-module="negocio"
+                data-template="Você é um consultor de compras para hortifruti. Com base no contexto, monte uma sugestão de lista CEASA priorizando giro, margem e itens chamariz. Separe em: frutas, legumes, verduras e apoio (embalagens, carvão, etc.). Indique quais itens são chamariz e quais são alta margem."
+              >
+                Lista CEASA inteligente
+              </button>
+              <button
+                class="booster-btn"
+                data-name="Sugestão de preços & margens"
+                data-module="negocio"
+                data-template="Com base no contexto, sugira uma tabela simples de preços e margens para os principais itens do hortifruti e frango assado. Classifique em: item chamariz, margem média, alta margem e giro. Entregue em formato de lista organizada."
+              >
+                Sugestão de preços & margens
+              </button>
+              <button
+                class="booster-btn"
+                data-name="Encarte de hortifruti"
+                data-module="negocio"
+                data-template="Monte um encarte textual de hortifruti, com foco em 6–10 itens, destacando chamariz, variedade e frescor. Entregue já pronto para virar arte, com título chamativo, lista de produtos e chamada final."
+              >
+                Encarte de hortifruti
+              </button>
+              <button
+                class="booster-btn"
+                data-name="Combos de frango assado"
+                data-module="negocio"
+                data-template="Crie 5 combos de frango assado (complementos, bebidas, acompanhamentos) pensando em ticket médio, família e praticidade. Para cada combo, traga: nome, o que inclui, que tipo de cliente é ideal e sugestão de preço relativo (barato, médio, premium)."
+              >
+                Combos de frango assado
+              </button>
+              <button
+                class="booster-btn"
+                data-name="Plano de vendas da semana"
+                data-module="negocio"
+                data-template="Monte um plano de vendas da semana para hortifruti + frango assado, pensando de segunda a domingo. Inclua: foco do dia, produto destaque, tipo de conteúdo sugerido e uma ideia de oferta. Organize em formato de tabela textual."
+              >
+                Plano de vendas da semana
+              </button>
+            </div>
+          </article>
+
+          <!-- Módulo 04 -->
+          <article class="module-card" data-module-card="extractor">
+            <div class="module-chip">Módulo 04</div>
+            <div class="module-title">Extractor Pedro</div>
+            <div class="module-desc">
+              Pega qualquer vídeo, página ou áudio e devolve ideias, scripts e
+              gatilhos prontos.
+            </div>
+            <div class="booster-tags">
+              <button
+                class="booster-btn"
+                data-name="Resumir vídeo longo"
+                data-module="extractor"
+                data-template="Você recebe a transcrição ou o link de um vídeo. Sua função é resumir em tópicos claros, destacar as melhores ideias e sugerir 5 cortes de vídeo (com títulos) para Reels/Shorts."
+              >
+                Resumir vídeo longo
+              </button>
+              <button
+                class="booster-btn"
+                data-name="Extrair estilo de conteúdo"
+                data-module="extractor"
+                data-template="Analise o conteúdo enviado (texto/vídeo) e descreva o estilo de comunicação: tom de voz, tipo de gancho, ritmo, estrutura e principais gatilhos usados. Depois, crie um 'molde' pra replicar esse estilo falando de hortifruti e frango assado."
+              >
+                Extrair estilo de conteúdo
+              </button>
+              <button
+                class="booster-btn"
+                data-name="Extrair copy de página"
+                data-module="extractor"
+                data-template="Você recebe uma página de vendas ou descrição de produto. Extraia: promessa principal, provas, benefícios, objeções quebradas e CTA. Depois adapte esse modelo para uma oferta da Dona Maria."
+              >
+                Extrair copy de página
+              </button>
+              <button
+                class="booster-btn"
+                data-name="Transcrever áudio e transformar em ideias"
+                data-module="extractor"
+                data-template="A partir de uma transcrição de áudio de bastidor da loja, gere: 1 resumo, 5 ideias de conteúdo, 3 frases fortes para usar em legendas e 3 ideias de ofertas."
+              >
+                Transcrever áudio
+              </button>
+              <button
+                class="booster-btn"
+                data-name="5 ganchos por conteúdo"
+                data-module="extractor"
+                data-template="Com base em um texto ou contexto informado, gere 5 ganchos diferentes (frases de abertura) para usar em Reels, Stories, Status e anúncios."
+              >
+                5 ganchos por conteúdo
+              </button>
+            </div>
+          </article>
+
+          <!-- Módulo 05 -->
+          <article class="module-card" data-module-card="modelos">
+            <div class="module-chip">Módulo 05</div>
+            <div class="module-title">Suas IA’s conectadas</div>
+            <div class="module-desc">
+              Use os melhores modelos do mercado direto deste painel (via
+              cópia de prompt ou automação com API/Make).
+            </div>
+            <div class="booster-tags">
+              <button
+                class="booster-btn"
+                data-name="Instruções pro modelo escolhido"
+                data-module="modelos"
+                data-template="Monte um bloco de instruções fixas para eu colar no modelo que eu escolher (ChatGPT, Claude, Gemini, etc.), explicando que ele será o 'motor' do Painel Pedro AI. Ele deve: seguir o estilo da marca Dona Maria, falar simples e direto, sempre pedir contexto da loja antes de responder e devolver respostas em formato prático (listas, bullets, passo a passo)."
+              >
+                Instruções do modelo
+              </button>
+              <button
+                class="booster-btn"
+                data-name="Fluxo base com API/Make"
+                data-module="modelos"
+                data-template="Descreva um fluxo simples para integrar este painel a um cenário no Make: 1) Receber prompt de um formulário/painel, 2) Enviar para a API do modelo (OpenAI ou outro), 3) Devolver o texto gerado, 4) Salvar em planilha/base de dados. Traga isso em passo a passo técnico e também em linguagem leiga."
+              >
+                Fluxo base API/Make
+              </button>
+            </div>
+          </article>
+
+          <!-- Módulo 06 -->
+          <article class="module-card" data-module-card="biblioteca">
+            <div class="module-chip">Módulo 06</div>
+            <div class="module-title">Biblioteca Pedro</div>
+            <div class="module-desc">
+              Um cofre com tudo que funcionou: posts, prompts, scripts, ofertas
+              e campanhas vencedoras.
+            </div>
+            <div class="booster-tags">
+              <button
+                class="booster-btn"
+                data-name="Salvar prompt vencedor"
+                data-module="biblioteca"
+                data-template="Gere um formato padrão de registro de 'prompt vencedor', com campos como: objetivo, prompt usado, modelo usado, resultado gerado, onde foi aplicado (Stories, Reels, anúncios, encarte), resultado em vendas/engajamento e lições."
+              >
+                Salvar prompt vencedor
+              </button>
+              <button
+                class="booster-btn"
+                data-name="Salvar campanha da semana"
+                data-module="biblioteca"
+                data-template="Crie um modelo de registro de 'campanha da semana' para o hortifruti e o frango assado: qual foi a ideia, quais conteúdos foram usados, quais ofertas, resultados e o que repetir no futuro."
+              >
+                Salvar campanha da semana
+              </button>
+              <button
+                class="booster-btn"
+                data-name="Guardar encartes aprovados"
+                data-module="biblioteca"
+                data-template="Desenhe um padrão de documentação para encartes aprovados: nome da campanha, produtos destaque, margens, layout principal, datas em que rodou e performance estimada."
+              >
+                Guardar encartes aprovados
+              </button>
+              <button
+                class="booster-btn"
+                data-name="Histórico de ofertas"
+                data-module="biblioteca"
+                data-template="Monte um modelo de 'histórico de ofertas' para eu anotar tudo que já fiz de promoção na loja, com campos para: data, produtos, tipo de oferta, canal de divulgação, resultado e observações."
+              >
+                Histórico de ofertas
+              </button>
+            </div>
+          </article>
+        </section>
+
+        <!-- WORKSPACE DE PROMPTS -->
+        <section class="workspace-card">
+          <!-- Lado esquerdo: booster selecionado -->
+          <div>
+            <div class="workspace-section-title">Booster selecionado</div>
+            <div class="workspace-header">
+              <div class="workspace-booster-name" id="booster-name">
+                Escolha um booster em qualquer módulo
+              </div>
+              <div class="workspace-booster-pill" id="booster-pill">
+                Nenhum booster ativo
+              </div>
+            </div>
+            <label class="workspace-label" for="booster-template">
+              Prompt base
+            </label>
+            <textarea
+              id="booster-template"
+              class="textarea"
+              placeholder="Quando você clicar em um booster, o prompt base aparece aqui para você ajustar se quiser."
+            ></textarea>
+          </div>
+
+          <!-- Lado direito: contexto + botões -->
+          <div>
+            <div class="workspace-section-title">Contexto da sua loja</div>
+            <label class="workspace-label" for="user-context">
+              Descreva rapidamente a situação
+            </label>
+            <textarea
+              id="user-context"
+              class="textarea"
+              placeholder="Exemplo: Domingo de frango assado, foco em família, bairro residencial, delivery + retirada no balcão, meta de vender 120 frangos, destaque para combo família..."
+            ></textarea>
+
+            <label class="workspace-label" for="extra-notes" style="margin-top:8px;">
+              Alguma observação extra?
+            </label>
+            <input
+              id="extra-notes"
+              class="input"
+              placeholder="Ex: quero um tom mais engraçado, quero focar em preço, quero focar em qualidade..."
+            />
+
+            <div class="btn-row">
+              <button id="copy-btn" class="btn-primary">
+                <span>⚡</span> Copiar prompt completo
+              </button>
+              <button id="open-chatgpt-btn" class="btn-secondary">
+                <span>💬</span> Abrir ChatGPT na nova aba
+              </button>
+            </div>
+
+            <p class="footer">
+              O prompt final junta o
+              <strong>booster escolhido</strong> + o
+              <strong>modelo preferido</strong> + o
+              <strong>contexto da sua loja</strong>. É só colar, revisar e
+              apertar enviar.
+            </p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast">
+      <span>✅</span> Prompt copiado com sucesso!
+    </div>
+
+    <script>
+      (function () {
+        const moduleItems = document.querySelectorAll(".module-item");
+        const moduleCards = document.querySelectorAll("[data-module-card]");
+        const boosters = document.querySelectorAll(".booster-btn");
+        const boosterNameEl = document.getElementById("booster-name");
+        const boosterPillEl = document.getElementById("booster-pill");
+        const boosterTemplateEl = document.getElementById("booster-template");
+        const userContextEl = document.getElementById("user-context");
+        const extraNotesEl = document.getElementById("extra-notes");
+        const copyBtn = document.getElementById("copy-btn");
+        const openChatgptBtn = document.getElementById("open-chatgpt-btn");
+        const toastEl = document.getElementById("toast");
+        const modelPills = document.querySelectorAll(".model-pill");
+
+        let currentBoosterName = "";
+        let currentModule = "conteudo";
+        let currentModel = "ChatGPT 5.1 Thinking";
+
+        function showToast() {
+          if (!toastEl) return;
+          toastEl.classList.add("show");
+          setTimeout(() => {
+            toastEl.classList.remove("show");
+          }, 2200);
+        }
+
+        moduleItems.forEach((item) => {
+          item.addEventListener("click", () => {
+            const mod = item.getAttribute("data-module");
+            currentModule = mod;
+            moduleItems.forEach((i) => i.classList.remove("active"));
+            item.classList.add("active");
+
+            moduleCards.forEach((card) => {
+              const cardMod = card.getAttribute("data-module-card");
+              if (cardMod === mod) {
+                card.style.outline = "1px solid rgba(249, 115, 22, 0.7)";
+                card.style.outlineOffset = "2px";
+              } else {
+                card.style.outline = "none";
+              }
+            });
+          });
+        });
+
+        boosters.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const name = btn.getAttribute("data-name") || "Booster";
+            const mod = btn.getAttribute("data-module") || "";
+            const template = btn.getAttribute("data-template") || "";
+
+            currentBoosterName = name;
+            currentModule = mod;
+
+            boosterNameEl.textContent = name;
+            boosterPillEl.textContent = "Módulo: " + (mod || "—");
+            boosterTemplateEl.value = template;
+
+            moduleItems.forEach((i) => {
+              if (i.getAttribute("data-module") === mod) {
+                i.classList.add("active");
+              } else {
+                i.classList.remove("active");
+              }
+            });
+
+            moduleCards.forEach((card) => {
+              const cardMod = card.getAttribute("data-module-card");
+              if (cardMod === mod) {
+                card.style.outline = "1px solid rgba(249, 115, 22, 0.7)";
+                card.style.outlineOffset = "2px";
+              } else {
+                card.style.outline = "none";
+              }
+            });
+          });
+        });
+
+        modelPills.forEach((pill) => {
+          pill.addEventListener("click", () => {
+            modelPills.forEach((p) => p.classList.remove("active"));
+            pill.classList.add("active");
+            currentModel =
+              pill.getAttribute("data-model") || "ChatGPT 5.1 Thinking";
+          });
+        });
+
+        copyBtn.addEventListener("click", async () => {
+          const template = boosterTemplateEl.value.trim();
+          const context = userContextEl.value.trim();
+          const notes = extraNotesEl.value.trim();
+
+          let finalPrompt = "";
+
+          finalPrompt += `MODELO ESCOLHIDO: ${currentModel}\n`;
+          if (currentBoosterName) {
+            finalPrompt += `BOOSTER: ${currentBoosterName}\n\n`;
+          }
+
+          if (template) {
+            finalPrompt += template + "\n\n";
+          } else {
+            finalPrompt +=
+              "Crie uma estratégia de conteúdo/marketing/gestão para um hortifruti com frango assado.\n\n";
+          }
+
+          finalPrompt += "Contexto da loja:\n";
+          finalPrompt += context || "[Você está livre para assumir um contexto padrão de hortifruti de bairro com frango assado].";
+          finalPrompt += "\n\n";
+
+          if (notes) {
+            finalPrompt += "Observações extras do dono da loja:\n" + notes + "\n\n";
+          }
+
+          finalPrompt +=
+            "Formato de resposta: seja direto, prático e organizado em tópicos, pronto para eu copiar e aplicar.";
+
+          try {
+            await navigator.clipboard.writeText(finalPrompt);
+            showToast();
+          } catch (e) {
+            alert(
+              "Não consegui copiar automaticamente. Mas o texto já está pronto: selecione e copie manualmente."
+            );
+          }
+        });
+
+        openChatgptBtn.addEventListener("click", () => {
+          window.open("https://chat.openai.com", "_blank", "noopener");
+        });
+      })();
+    </script>
+  </body>
+</html>
